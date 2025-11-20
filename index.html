@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Stopwatch + Alarm + Jam & Tanggal</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        text-align: center;
+        padding: 0;
+        margin: 0;
+        color: #000;
+    }
+
+    /* HEADER LOGO */
+    header {
+        width: 100%;
+        background: white;
+        padding: 20px 0;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        margin-bottom: 20px;
+    }
+
+    header img {
+        width: 160px;
+        height: auto;
+        display: block;
+        margin: auto;
+    }
+
+    header h1 {
+        margin-top: 10px;
+        font-size: 24px;
+        color: #0033aa;
+        font-weight: bold;
+    }
+
+    /* KONTEN UTAMA */
+    .container {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    .box {
+        background: #ffffff;
+        border: 2px solid #000;
+        border-radius: 15px;
+        padding: 20px;
+        width: 300px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    .title {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .time {
+        font-size: 32px;
+        margin: 10px 0;
+        font-weight: bold;
+    }
+
+    button {
+        padding: 10px;
+        width: 100px;
+        margin: 5px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<!-- HEADER DENGAN LOGO -->
+<header>
+    <img src="logo.png" alt="Logo Sekolah">
+    <h1>SMK PGRI 1 KEDIRI</h1>
+</header>
+
+<h2>Stopwatch + Alarm + Jam & Tanggal</h2>
+
+<div class="container">
+
+    <!-- KOTAK JAM DAN TANGGAL -->
+    <div class="box">
+        <div class="title">Tanggal & Waktu</div>
+        <div id="day" class="time"></div>
+        <div id="date" class="time"></div>
+        <div id="clock" class="time"></div>
+    </div>
+
+    <!-- KOTAK STOPWATCH -->
+    <div class="box">
+        <div class="title">Stopwatch</div>
+        <div id="stopwatch" class="time">00:00:00</div>
+        <button onclick="startSW()">Mulai</button>
+        <button onclick="stopSW()">Stop</button>
+        <button onclick="resetSW()">Reset</button>
+    </div>
+
+    <!-- KOTAK ALARM -->
+    <div class="box">
+        <div class="title">Alarm</div>
+        <input type="time" id="alarmTime"><br><br>
+        <button onclick="setAlarm()">Set</button>
+        <button onclick="stopAlarm()">Stop</button>
+        <p id="status">Status: -</p>
+
+        <audio id="alarmSound" src="alarm.mp3"></audio>
+    </div>
+
+</div>
+
+<script>
+/* ===============================
+       JAM & TANGGAL OTOMATIS
+================================ */
+function realtimeClock() {
+    let now = new Date();
+
+    let days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+    let dayName = days[now.getDay()];
+
+    let date = now.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    let time = now.toLocaleTimeString("id-ID");
+
+    document.getElementById("day").textContent = dayName;
+    document.getElementById("date").textContent = date;
+    document.getElementById("clock").textContent = time;
+}
+setInterval(realtimeClock, 1000);
+
+/* ===============================
+            STOPWATCH
+================================ */
+let swSeconds = 0;
+let swInterval;
+
+function startSW() {
+    clearInterval(swInterval);
+    swInterval = setInterval(() => {
+        swSeconds++;
+        let h = String(Math.floor(swSeconds / 3600)).padStart(2, "0");
+        let m = String(Math.floor((swSeconds % 3600) / 60)).padStart(2, "0");
+        let s = String(swSeconds % 60).padStart(2, "0");
+        document.getElementById("stopwatch").textContent = `${h}:${m}:${s}`;
+    }, 1000);
+}
+
+function stopSW() {
+    clearInterval(swInterval);
+}
+
+function resetSW() {
+    clearInterval(swInterval);
+    swSeconds = 0;
+    document.getElementById("stopwatch").textContent = "00:00:00";
+}
+
+/* ===============================
+            ALARM
+================================ */
+let alarmTime = null;
+let alarmActive = false;
+let alarmChecker;
+
+function setAlarm() {
+    let input = document.getElementById("alarmTime").value;
+
+    if (input === "") {
+        alert("Pilih waktu alarm!");
+        return;
+    }
+
+    alarmTime = input + ":00";
+    alarmActive = true;
+
+    document.getElementById("status").textContent = "Alarm diset: " + alarmTime;
+
+    checkAlarm();
+}
+
+function checkAlarm() {
+    clearInterval(alarmChecker);
+
+    alarmChecker = setInterval(() => {
+        let now = new Date();
+
+        let h = String(now.getHours()).padStart(2, "0");
+        let m = String(now.getMinutes()).padStart(2, "0");
+        let s = String(now.getSeconds()).padStart(2, "0");
+
+        let current = `${h}:${m}:${s}`;
+
+        if (alarmActive && current === alarmTime) {
+            document.getElementById("alarmSound").play();
+            document.getElementById("status").textContent = "⏰ Alarm Berbunyi!";
+        }
+    }, 1000);
+}
+
+function stopAlarm() {
+    alarmActive = false;
+    clearInterval(alarmChecker);
+
+    let sound = document.getElementById("alarmSound");
+    sound.pause();
+    sound.currentTime = 0;
+
+    document.getElementById("status").textContent = "Alarm dihentikan";
+}
+</script>
+
+</body>
+</html>
